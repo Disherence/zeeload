@@ -28,19 +28,24 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - uses: android-actions/setup-android@v3
-
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: 安装缺失的 SDK 组件
-        run: |
-          sdkmanager --install "platforms;android-36" "build-tools;36.0.0" >/dev/null || \
-          sdkmanager --install "platforms;android-36" "build-tools;35.0.0" >/dev/null
-
       - name: 从 mitmproxy 提取中间 CA
         run: python .github/scripts/extract_ca.py --out android/app/src/main/assets/ca
+
+      - name: 准备 Android SDK（镜像自带，只补 platform 36）
+        continue-on-error: true
+        run: |
+          SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          SM="$(command -v sdkmanager || true)"
+          if [ -z "$SM" ]; then
+            SM="$(ls -d "$SDK"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -1)"
+          fi
+          echo "sdkmanager=$SM"
+          yes | "$SM" --licenses >/dev/null 2>&1 || true
+          "$SM" --install "platforms;android-36" >/dev/null 2>&1 || true
 
       - name: 构建 APK
         working-directory: android
