@@ -65,3 +65,7 @@ runs/
 !android/keystore/
 !android/keystore/**
 !android/keystore.properties
+
+# 中间 CA 材料（构建时由 .github/scripts/extract_ca.py 生成，禁止入库）
+android/app/src/main/assets/ca/*.pem
+android/app/src/main/assets/ca/*.key
